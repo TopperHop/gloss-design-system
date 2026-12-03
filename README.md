@@ -141,9 +141,48 @@ Ensure the Playwright Chromium browser is installed locally:
 npx playwright install chromium
 ```
 
-### Comparing branches
+### Running comparisons from `chore/local-snapshot-testing`
 
-You can compare any two Git branches locally. The script automatically checks out the base branch, compiles its CSS, captures baseline snapshots, switches to the target branch, compiles its CSS, runs the visual diff comparison, and returns you safely to your starting branch:
+The visual testing harness currently lives on the `chore/local-snapshot-testing` branch. You can use this branch as a dedicated test runner to visually compare `main` against any working feature branch without having to merge the test harness into your feature branch:
+
+1. **Switch to the snapshot testing branch:**
+
+    ```bash
+    git checkout chore/local-snapshot-testing
+    ```
+
+2. **Run the comparison script:**
+
+    ```bash
+    # Compare main vs. your feature branch across all fixtures:
+    npm run test:visual:diff -- main <your-feature-branch>
+
+    # Or compare for a specific fixture (e.g., quick-links-banner, button, accordion):
+    npm run test:visual:diff -- main <your-feature-branch> [fixture-filter]
+
+    # Example:
+    npm run test:visual:diff -- main UUH-415-quick-links-banner-verification-fixes quick-links-banner
+    ```
+
+    _How it works under the hood:_ The script caches the Playwright test harness files to `/tmp/`, checks out the base branch (`main`), compiles its CSS, captures baseline screenshots, checks out `<your-feature-branch>`, compiles its CSS, compares the rendered fixtures against the baselines, and returns you safely to `chore/local-snapshot-testing`.
+
+3. **Inspect visual diffs:**
+   If visual differences are found, launch the interactive Playwright report:
+
+    ```bash
+    npx playwright show-report
+    ```
+
+    This opens an interactive browser viewer with swipe-slider and side-by-side modes highlighting pixel changes in red.
+
+4. **Return to your feature branch:**
+    ```bash
+    git checkout <your-feature-branch>
+    ```
+
+### Comparing branches (General syntax)
+
+You can compare any two Git branches locally when the harness is available:
 
 ```bash
 # Compare current branch against main across all test fixtures:
